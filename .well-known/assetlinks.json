@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.faldyrockz13_bit.twa",
+        "sha256_cert_fingerprints": ["45:5F:E2:68:B6:5D:7C:05:90:0A:24:AD:36:27:30:E9:87:6B:D8:C5:AF:D1:E1:BA:A0:60:C0:56:E4:82:A5:8E"]
+      }
+    }]
