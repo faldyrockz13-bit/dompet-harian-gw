@@ -12,7 +12,7 @@
     
     <!-- PWA Manifest Fisik untuk PWABuilder & Android -->
     <link rel="manifest" href="./manifest.json">
-    <link id="pwa-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Ccircle cx='256' cy='256' r='174' fill='%2310b981'/%3E%3Ctext x='256' y='265' font-family='sans-serif' font-size='145' font-weight='bold' fill='%230f172a' text-anchor='middle' dominant-baseline='middle'%3EDH%3C/text%3E%3C/svg%3E">
+    <link id="pwa-icon" rel="apple-touch-icon" href="./icon-192.png">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -82,8 +82,10 @@
     <!-- TOP HEADER (STICKY) -->
     <header class="sticky top-0 z-30 bg-navy-900 text-white shadow-md px-4 py-3 flex items-center justify-between no-print">
         <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-inner">
-                <i class="ph-bold ph-wallet text-navy-950 text-xl"></i>
+            <!-- Logo Dompet Hijau Stabilo DHG -->
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#39ff14] via-[#22c55e] to-[#16a34a] flex flex-col items-center justify-center shadow-inner border border-white/25 px-1">
+                <span class="font-extrabold text-[12px] tracking-tighter text-white leading-none drop-shadow-xs">DHG</span>
+                <span class="text-[5.2px] font-bold text-white leading-tight tracking-tight mt-0.5 whitespace-nowrap">dompet harian gw</span>
             </div>
             <div>
                 <h1 class="font-bold text-base tracking-tight leading-tight">DOMPET HARIAN GW</h1>
@@ -2102,6 +2104,28 @@
                     </p>
                 </div>
 
+                <!-- Generator Ikon PNG untuk PWABuilder APK -->
+                <div class="bg-white dark:bg-navy-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-3 shadow-xs">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#39ff14] to-[#16a34a] flex flex-col items-center justify-center text-white shrink-0">
+                            <span class="font-extrabold text-[11px] leading-none">DHG</span>
+                            <span class="text-[5px] font-bold leading-none mt-0.5">dompet harian gw</span>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-sm">Unduh Logo APK (PNG Fisik)</h3>
+                            <p class="text-[11px] text-slate-400">Untuk diunggah ke GitHub agar lolos syarat PWABuilder</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="downloadAppIconPNG(192)" class="py-2.5 px-3 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                            <i class="ph-bold ph-image"></i> Unduh icon-192.png
+                        </button>
+                        <button onclick="downloadAppIconPNG(512)" class="py-2.5 px-3 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                            <i class="ph-bold ph-image"></i> Unduh icon-512.png
+                        </button>
+                    </div>
+                </div>
+
                 <div class="bg-rose-500/5 border border-rose-500/20 p-4 rounded-2xl space-y-2">
                     <h3 class="font-bold text-xs text-rose-600 uppercase">Zona Bahaya</h3>
                     <p class="text-[11px] text-slate-500">Menghapus seluruh transaksi dan mengembalikan aplikasi ke pengaturan awal.</p>
@@ -2384,6 +2408,64 @@
             }
         }
 
+        // Generator Logo PNG Dompet Hijau Stabilo "DHG" + "dompet harian gw"
+        function downloadAppIconPNG(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            // Latar belakang hijau stabilo gradasi
+            const grad = ctx.createLinearGradient(0, 0, size, size);
+            grad.addColorStop(0, '#39ff14');
+            grad.addColorStop(0.5, '#22c55e');
+            grad.addColorStop(1, '#15803d');
+
+            const radius = size * 0.22;
+            ctx.beginPath();
+            ctx.moveTo(radius, 0);
+            ctx.lineTo(size - radius, 0);
+            ctx.quadraticCurveTo(size, 0, size, radius);
+            ctx.lineTo(size, size - radius);
+            ctx.quadraticCurveTo(size, size, size - radius, size);
+            ctx.lineTo(radius, size);
+            ctx.quadraticCurveTo(0, size, 0, size - radius);
+            ctx.lineTo(0, radius);
+            ctx.quadraticCurveTo(0, 0, radius, 0);
+            ctx.closePath();
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // Bentuk siluet dompet putih transparan tipis di latar
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+            const wPad = size * 0.16;
+            const hPad = size * 0.22;
+            ctx.fillRect(wPad, hPad, size - wPad * 2, size - hPad * 2);
+
+            // Tulisan besar "DHG" di tengah
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = `900 ${Math.round(size * 0.29)}px Inter, Arial, sans-serif`;
+            ctx.fillText('DHG', size / 2, size * 0.45);
+
+            // Tulisan kecil "dompet harian gw" di bawahnya
+            ctx.font = `700 ${Math.round(size * 0.082)}px Inter, Arial, sans-serif`;
+            ctx.fillText('dompet harian gw', size / 2, size * 0.70);
+
+            canvas.toBlob((blob) => {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `icon-${size}.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast(`File icon-${size}.png berhasil diunduh!`);
+            }, 'image/png');
+        }
+
         function updateOnlineStatus() {
             const dot = document.getElementById('offline-indicator');
             const txt = document.getElementById('status-text');
@@ -2418,4 +2500,3 @@
     </script>
 </body>
 </html>
-
