@@ -70,6 +70,13 @@
             from { opacity: 0; transform: translateY(4px); }
             to { opacity: 1; transform: translateY(0); }
         }
+        @keyframes pulseSlow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+        .animate-logo {
+            animation: pulseSlow 2s infinite ease-in-out;
+        }
         @media print {
             body * { visibility: hidden; }
             #print-area, #print-area * { visibility: visible; }
@@ -79,6 +86,34 @@
     </style>
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased pb-24 transition-colors duration-200">
+
+    <!-- LAYAR PEMBUKA / SPLASH SCREEN -->
+    <div id="welcome-splash" class="fixed inset-0 z-50 bg-gradient-to-b from-navy-950 via-navy-900 to-slate-900 text-white flex flex-col items-center justify-between px-6 py-12 text-center transition-opacity duration-500 no-print">
+        <div class="w-full"></div>
+        
+        <div class="flex flex-col items-center max-w-xs mx-auto space-y-5">
+            <!-- Logo Besar DHG -->
+            <div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-[#39ff14] via-[#22c55e] to-[#15803d] flex flex-col items-center justify-center shadow-2xl shadow-emerald-500/30 border-2 border-white/30 animate-logo">
+                <span class="font-black text-3xl tracking-tighter text-white leading-none">DHG</span>
+                <span class="text-[8.5px] font-bold text-white tracking-tight mt-1">dompet harian gw</span>
+            </div>
+
+            <div class="space-y-2.5">
+                <h1 class="text-xl font-extrabold tracking-tight text-white">DOMPET HARIAN GW</h1>
+                <p class="text-base font-bold text-emerald-400 leading-snug px-2">
+                    "Rekap semua catatan harian anda disini gass sekarang juga"
+                </p>
+            </div>
+        </div>
+
+        <div class="w-full max-w-xs space-y-4">
+            <button onclick="dismissSplash()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/30 active:scale-95 transition flex items-center justify-center gap-2">
+                <span>Mulai Catat Sekarang</span>
+                <i class="ph-bold ph-arrow-right text-base"></i>
+            </button>
+            <p class="text-[11px] text-slate-400">100% Offline • Data Tersimpan Aman di HP Anda</p>
+        </div>
+    </div>
 
     <!-- TOP HEADER (STICKY) -->
     <header class="sticky top-0 z-30 bg-navy-900 text-white shadow-md px-4 py-3 flex items-center justify-between no-print">
@@ -180,6 +215,17 @@
         const DB_NAME = 'DompetHarianGW_DB';
         const DB_VERSION = 1;
         let db = null;
+        let splashTimer = null;
+
+        function dismissSplash() {
+            const splash = document.getElementById('welcome-splash');
+            if (!splash || splash.classList.contains('hidden')) return;
+            if (splashTimer) clearTimeout(splashTimer);
+            splash.style.opacity = '0';
+            setTimeout(() => {
+                splash.classList.add('hidden');
+            }, 450);
+        }
 
         const AppState = {
             currentPage: 'beranda',
@@ -2407,6 +2453,9 @@
             applyPrivacyIcon();
             updateOnlineStatus();
             registerServiceWorker();
+
+            // Otomatis tutup layar pembuka setelah 2.8 detik jika tidak ditekan
+            splashTimer = setTimeout(dismissSplash, 2800);
 
             try {
                 await initDB();
