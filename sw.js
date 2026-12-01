@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dompet-harian-gw-v3';
+const CACHE_NAME = 'dompet-harian-gw-v4';
 const ASSETS_TO_CACHE = [
 './',
 './index.html',
