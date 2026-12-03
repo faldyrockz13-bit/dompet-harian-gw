@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dompet-gw-v7';
+const CACHE_NAME = 'dompet-gw-v8';
 const ASSETS = [
   './',
   './index.html',
