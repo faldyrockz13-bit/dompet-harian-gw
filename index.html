@@ -47,6 +47,10 @@
       50% { box-shadow: 0 0 38px rgba(132, 204, 22, 0.7); }
     }
     .glow-lime { animation: pulseGlow 2.4s infinite; }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+      cursor: pointer;
+    }
   </style>
 </head>
 <body class="bg-navy-900 text-slate-100 min-h-screen pb-24 select-none">
@@ -89,7 +93,7 @@
 
     <!-- ==================== TAB 1: BERANDA & MULTI-DOMPET ==================== -->
     <section id="tab-home" class="space-y-4">
-      <!-- Total Saldo Card -->
+      <!-- Total Saldo Card (Harian + Bulanan) -->
       <div class="rounded-3xl bg-gradient-to-br from-slate-800 via-navy-800 to-slate-900 border border-slate-700/70 p-5 shadow-xl relative overflow-hidden">
         <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-lime-400/10 blur-2xl"></div>
         <div class="flex items-center justify-between mb-1">
@@ -100,14 +104,37 @@
         </div>
         <div id="totalBalanceDisplay" class="text-3xl font-extrabold text-white tracking-tight my-1">Rp 0</div>
         
-        <div class="grid grid-cols-2 gap-3 mt-4 pt-3.5 border-t border-slate-700/60">
-          <div class="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-2.5">
-            <p class="text-[10px] text-emerald-300 font-semibold uppercase">Pemasukan Bulan Ini</p>
-            <p id="monthIncomeDisplay" class="text-sm font-extrabold text-emerald-400 mt-0.5">Rp 0</p>
+        <!-- Ringkasan Harian (Hari Ini + Tanggal) -->
+        <div class="mt-4 pt-3.5 border-t border-slate-700/60 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-lime-400">📅 Ringkasan Hari Ini</span>
+            <span id="todayDateLabel" class="text-[10px] font-semibold text-slate-300">-</span>
           </div>
-          <div class="bg-rose-500/10 border border-rose-500/20 rounded-2xl p-2.5">
-            <p class="text-[10px] text-rose-300 font-semibold uppercase">Pengeluaran Bulan Ini</p>
-            <p id="monthExpenseDisplay" class="text-sm font-extrabold text-rose-400 mt-0.5">Rp 0</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-emerald-500/15 border border-emerald-500/30 rounded-2xl p-2.5">
+              <p class="text-[10px] text-emerald-300 font-semibold uppercase">Pemasukan Hari Ini</p>
+              <p id="todayIncomeDisplay" class="text-sm font-extrabold text-emerald-400 mt-0.5">Rp 0</p>
+            </div>
+            <div class="bg-rose-500/15 border border-rose-500/30 rounded-2xl p-2.5">
+              <p class="text-[10px] text-rose-300 font-semibold uppercase">Pengeluaran Hari Ini</p>
+              <p id="todayExpenseDisplay" class="text-sm font-extrabold text-rose-400 mt-0.5">Rp 0</p>
+            </div>
+          </div>
+
+          <!-- Ringkasan Bulanan -->
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">🗓️ Akumulasi Bulan Ini</span>
+            <span id="monthNameLabel" class="text-[10px] font-medium text-slate-400">-</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-slate-900/70 border border-slate-700/60 rounded-2xl p-2.5">
+              <p class="text-[10px] text-slate-400 font-semibold uppercase">Pemasukan Bulan Ini</p>
+              <p id="monthIncomeDisplay" class="text-xs font-extrabold text-emerald-400 mt-0.5">Rp 0</p>
+            </div>
+            <div class="bg-slate-900/70 border border-slate-700/60 rounded-2xl p-2.5">
+              <p class="text-[10px] text-slate-400 font-semibold uppercase">Pengeluaran Bulan Ini</p>
+              <p id="monthExpenseDisplay" class="text-xs font-extrabold text-rose-400 mt-0.5">Rp 0</p>
+            </div>
           </div>
         </div>
       </div>
@@ -279,8 +306,25 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 3: REKAP & PIE CHART ARUS KAS ==================== -->
+    <!-- ==================== TAB 3: REKAP & ARUS KAS ==================== -->
     <section id="tab-stats" class="hidden space-y-4">
+      <!-- Filter Periode & Tanggal Global untuk Tab Rekap -->
+      <div class="rounded-2xl bg-slate-800/80 border border-slate-700/80 p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-white">📅 Filter Tanggal Rekap</span>
+          <span id="activePeriodBadge" class="text-[10px] font-bold text-lime-400">Hari Ini</span>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5">
+          <button type="button" onclick="setRekapPeriod('today')" id="per-today" class="per-btn py-1.5 px-2 rounded-xl bg-lime-400 text-navy-950 font-extrabold text-[10px]">Hari Ini</button>
+          <button type="button" onclick="setRekapPeriod('date')" id="per-date" class="per-btn py-1.5 px-2 rounded-xl bg-navy-900 border border-slate-700 text-slate-300 font-bold text-[10px]">Pilih Tgl</button>
+          <button type="button" onclick="setRekapPeriod('month')" id="per-month" class="per-btn py-1.5 px-2 rounded-xl bg-navy-900 border border-slate-700 text-slate-300 font-bold text-[10px]">Bulan Ini</button>
+          <button type="button" onclick="setRekapPeriod('all')" id="per-all" class="per-btn py-1.5 px-2 rounded-xl bg-navy-900 border border-slate-700 text-slate-300 font-bold text-[10px]">Semua</button>
+        </div>
+        <div id="customDatePickerWrap" class="hidden pt-1">
+          <input type="date" id="rekapDateInput" onchange="renderStatsSection()" class="w-full bg-navy-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none" />
+        </div>
+      </div>
+
       <!-- Ringkasan Narik Ojol & Potongan Platform -->
       <div class="rounded-2xl bg-slate-800/80 border border-slate-700/80 p-4 space-y-3">
         <div class="flex items-center justify-between">
@@ -303,11 +347,14 @@
         </div>
       </div>
 
-      <!-- Diagram Lingkaran (Pie Chart) Arus Kas -->
+      <!-- Diagram Lingkaran: ARUS KAS -->
       <div class="rounded-2xl bg-slate-800/80 border border-slate-700/80 p-4 space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-extrabold text-white">📊 Diagram Lingkaran Arus Kas</h2>
-          <select id="chartTypeFilter" onchange="renderStatsSection()" class="bg-navy-900 border border-slate-700 text-xs text-slate-200 rounded-xl px-2.5 py-1 outline-none">
+          <div>
+            <h2 class="text-sm font-extrabold text-white">📊 Arus Kas</h2>
+            <p id="arusKasDateSubtitle" class="text-[11px] text-lime-400 font-semibold mt-0.5">-</p>
+          </div>
+          <select id="chartTypeFilter" onchange="renderStatsSection()" class="bg-navy-900 border border-slate-700 text-xs text-slate-200 rounded-xl px-2.5 py-1.5 outline-none">
             <option value="expense">Pengeluaran & Fee</option>
             <option value="income">Pemasukan</option>
           </select>
@@ -322,7 +369,7 @@
           </div>
         </div>
 
-        <!-- Keterangan / Legenda di Bawah Diagram Lingkaran -->
+        <!-- Keterangan / Legenda di Bawah Arus Kas -->
         <div id="pieLegendList" class="space-y-2 pt-2 border-t border-slate-700/70"></div>
       </div>
 
@@ -570,6 +617,8 @@
       '#a3e635', '#38bdf8', '#fb7185', '#fbbf24', '#34d399', '#c084fc', '#f97316', '#2dd4bf'
     ];
 
+    let currentRekapPeriod = 'today'; // 'today' | 'date' | 'month' | 'all'
+
     let appState = {
       hideBalance: false,
       transactions: [],
@@ -598,7 +647,7 @@
       renderAll();
     }
 
-    // ==================== FORMATTERS ====================
+    // ==================== FORMATTERS & DATE HELPERS ====================
     function formatRp(num) {
       if (appState.hideBalance) return 'Rp ••••••';
       return 'Rp ' + Math.round(num || 0).toLocaleString('id-ID');
@@ -624,6 +673,18 @@
 
     function getTodayDateString() {
       return new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function toLocalYMD(ts) {
+      const d = new Date(ts);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function isSameLocalDay(ts1, ts2) {
+      return toLocalYMD(ts1) === toLocalYMD(ts2);
     }
 
     // ==================== SPLASH & NAVIGATION ====================
@@ -727,7 +788,6 @@
       const orderGroupId = 'ord_' + now;
       const labelNote = customNote ? `${platform}: ${customNote}` : `Order ${platform} (Kotor ${formatRpPlain(gross)})`;
 
-      // 1. Catat pemasukan tarif kotor ke kantong penerima
       appState.transactions.unshift({
         id: now,
         orderGroupId,
@@ -745,7 +805,6 @@
         timestamp: now
       });
 
-      // 2. Catat pengeluaran potongan platform (jika fee > 0)
       if (feeAmt > 0) {
         appState.transactions.unshift({
           id: now + 1,
@@ -762,7 +821,6 @@
         });
       }
 
-      // 3. Jika sedang shift absensi aktif, akumulasikan hasil bersih orderan ke shift aktif!
       if (appState.activeShift) {
         appState.activeShift.shiftOrderNet = (appState.activeShift.shiftOrderNet || 0) + netAmt;
         appState.activeShift.shiftOrderCount = (appState.activeShift.shiftOrderCount || 0) + 1;
@@ -1014,14 +1072,27 @@
       document.getElementById('totalBalanceDisplay').textContent = formatRp(total);
 
       const now = new Date();
+      const nowTs = now.getTime();
+      document.getElementById('todayDateLabel').textContent = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+      document.getElementById('monthNameLabel').textContent = now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+
+      let todayIn = 0, todayOut = 0;
       let monthIn = 0, monthOut = 0;
+
       appState.transactions.forEach(t => {
         const d = new Date(t.timestamp);
+        if (isSameLocalDay(t.timestamp, nowTs)) {
+          if (t.type === 'income') todayIn += t.amount;
+          if (t.type === 'expense') todayOut += t.amount;
+        }
         if (d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()) {
           if (t.type === 'income') monthIn += t.amount;
           if (t.type === 'expense') monthOut += t.amount;
         }
       });
+
+      document.getElementById('todayIncomeDisplay').textContent = formatRp(todayIn);
+      document.getElementById('todayExpenseDisplay').textContent = formatRp(todayOut);
       document.getElementById('monthIncomeDisplay').textContent = formatRp(monthIn);
       document.getElementById('monthExpenseDisplay').textContent = formatRp(monthOut);
 
@@ -1055,7 +1126,7 @@
       }
 
       list.innerHTML = filtered.slice(0, 35).map(t => {
-        const dateStr = new Date(t.timestamp).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+        const dateStr = new Date(t.timestamp).toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
         if (t.type === 'transfer') {
           return `
             <div class="rounded-2xl bg-slate-800/70 border border-slate-700/70 p-3 flex items-center justify-between">
@@ -1162,10 +1233,75 @@
       }
     }
 
-    // ==================== PIE CHART & REKAP ARUS KAS ====================
+    // ==================== FILTER TANGGAL & ARUS KAS (PIE CHART) ====================
+    function setRekapPeriod(period) {
+      currentRekapPeriod = period;
+      ['today', 'date', 'month', 'all'].forEach(p => {
+        const btn = document.getElementById(`per-${p}`);
+        if (p === period) {
+          btn.className = 'per-btn py-1.5 px-2 rounded-xl bg-lime-400 text-navy-950 font-extrabold text-[10px]';
+        } else {
+          btn.className = 'per-btn py-1.5 px-2 rounded-xl bg-navy-900 border border-slate-700 text-slate-300 font-bold text-[10px]';
+        }
+      });
+
+      const dateWrap = document.getElementById('customDatePickerWrap');
+      if (period === 'date') {
+        dateWrap.classList.remove('hidden');
+        const dateInp = document.getElementById('rekapDateInput');
+        if (!dateInp.value) dateInp.value = toLocalYMD(Date.now());
+      } else {
+        dateWrap.classList.add('hidden');
+      }
+
+      renderStatsSection();
+    }
+
+    function getFilteredRekapTransactions() {
+      const now = new Date();
+      const nowTs = now.getTime();
+      let periodLabel = '';
+
+      if (currentRekapPeriod === 'today') {
+        periodLabel = 'Hari Ini • ' + now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+        return {
+          label: periodLabel,
+          items: appState.transactions.filter(t => isSameLocalDay(t.timestamp, nowTs))
+        };
+      } else if (currentRekapPeriod === 'date') {
+        const pickedYmd = document.getElementById('rekapDateInput').value || toLocalYMD(nowTs);
+        const [yy, mm, dd] = pickedYmd.split('-').map(Number);
+        const dObj = new Date(yy, mm - 1, dd);
+        periodLabel = dObj.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        return {
+          label: periodLabel,
+          items: appState.transactions.filter(t => toLocalYMD(t.timestamp) === pickedYmd)
+        };
+      } else if (currentRekapPeriod === 'month') {
+        periodLabel = 'Bulan ' + now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+        return {
+          label: periodLabel,
+          items: appState.transactions.filter(t => {
+            const d = new Date(t.timestamp);
+            return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+          })
+        };
+      } else {
+        periodLabel = 'Semua Waktu (Keseluruhan)';
+        return {
+          label: periodLabel,
+          items: appState.transactions
+        };
+      }
+    }
+
     function renderStatsSection() {
-      // 1. Rekap Orderan & Platform Fee
-      const grossOrders = appState.transactions.filter(t => t.isOrder && t.orderRole === 'gross');
+      const { label: periodLabel, items: periodTxs } = getFilteredRekapTransactions();
+      document.getElementById('activePeriodBadge').textContent = periodLabel;
+      document.getElementById('arusKasDateSubtitle').textContent = periodLabel;
+
+      // 1. Rekap Orderan & Platform Fee sesuai periode/tanggal
+      const grossOrders = periodTxs.filter(t => t.isOrder && t.orderRole === 'gross');
       const totalGross = grossOrders.reduce((s, t) => s + (t.grossAmount || t.amount), 0);
       const totalFee = grossOrders.reduce((s, t) => s + (t.feeAmount || 0), 0);
       const totalNet = grossOrders.reduce((s, t) => s + (t.netAmount || 0), 0);
@@ -1175,15 +1311,20 @@
       document.getElementById('statFeeOrder').textContent = formatRpPlain(totalFee);
       document.getElementById('statNetOrder').textContent = formatRpPlain(totalNet);
 
-      // 2. Data Diagram Lingkaran (Pie Chart)
+      // 2. Data Arus Kas (Pie Chart) sesuai periode/tanggal
       const chartMode = document.getElementById('chartTypeFilter').value;
       const catMap = {};
-      appState.transactions.filter(t => t.type === chartMode).forEach(t => {
-        catMap[t.category] = (catMap[t.category] || 0) + t.amount;
+      periodTxs.filter(t => t.type === chartMode).forEach(t => {
+        if (!catMap[t.category]) {
+          catMap[t.category] = { total: 0, count: 0, lastTs: t.timestamp };
+        }
+        catMap[t.category].total += t.amount;
+        catMap[t.category].count += 1;
+        if (t.timestamp > catMap[t.category].lastTs) catMap[t.category].lastTs = t.timestamp;
       });
 
-      const entries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
-      const grandTotal = entries.reduce((sum, [, val]) => sum + val, 0);
+      const entries = Object.entries(catMap).sort((a, b) => b[1].total - a[1].total);
+      const grandTotal = entries.reduce((sum, [, obj]) => sum + obj.total, 0);
 
       document.getElementById('pieTotalValue').textContent = formatRpPlain(grandTotal);
 
@@ -1199,20 +1340,19 @@
       const legendBox = document.getElementById('pieLegendList');
 
       if (entries.length === 0 || grandTotal <= 0) {
-        // Gambar lingkaran kosong abu-abu
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
         ctx.arc(cx, cy, innerRadius, 0, Math.PI * 2, true);
         ctx.fillStyle = '#1e293b';
         ctx.fill();
 
-        legendBox.innerHTML = `<p class="text-xs text-center text-slate-500 py-2">Belum ada data ${chartMode === 'expense' ? 'pengeluaran' : 'pemasukan'} untuk ditampilkan pada diagram.</p>`;
+        legendBox.innerHTML = `<p class="text-xs text-center text-slate-500 py-2">Belum ada data ${chartMode === 'expense' ? 'pengeluaran' : 'pemasukan'} pada ${periodLabel}.</p>`;
         return;
       }
 
       let startAngle = -Math.PI / 2;
-      entries.forEach(([cat, val], idx) => {
-        const sliceAngle = (val / grandTotal) * Math.PI * 2;
+      entries.forEach(([, obj], idx) => {
+        const sliceAngle = (obj.total / grandTotal) * Math.PI * 2;
         const color = PIE_COLORS[idx % PIE_COLORS.length];
 
         ctx.beginPath();
@@ -1222,7 +1362,6 @@
         ctx.fillStyle = color;
         ctx.fill();
 
-        // Garis pemisah tipis antar irisan
         ctx.lineWidth = 2;
         ctx.strokeStyle = '#0b1120';
         ctx.stroke();
@@ -1230,27 +1369,27 @@
         startAngle += sliceAngle;
       });
 
-      // Lubang tengah (Donut Pie Chart) agar teks total terbaca jelas
       ctx.beginPath();
       ctx.arc(cx, cy, innerRadius, 0, Math.PI * 2);
       ctx.fillStyle = '#111827';
       ctx.fill();
 
-      // Keterangan / Legenda di bawah diagram lingkaran
-      legendBox.innerHTML = entries.map(([cat, val], idx) => {
+      // Keterangan / Legenda di bawah Arus Kas lengkap dengan tanggal & jumlah transaksi
+      legendBox.innerHTML = entries.map(([cat, obj], idx) => {
         const color = PIE_COLORS[idx % PIE_COLORS.length];
-        const pct = ((val / grandTotal) * 100).toFixed(1);
+        const pct = ((obj.total / grandTotal) * 100).toFixed(1);
+        const lastDateText = new Date(obj.lastTs).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
         return `
-          <div class="flex items-center justify-between bg-navy-900/80 border border-slate-700/60 rounded-xl px-3 py-2">
+          <div class="flex items-center justify-between bg-navy-900/80 border border-slate-700/60 rounded-xl px-3 py-2.5">
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${color}"></span>
+              <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background-color: ${color}"></span>
               <div class="truncate">
-                <p class="text-xs font-bold text-white truncate">${cat}</p>
-                <p class="text-[10px] text-slate-400">Porsi ${pct}% dari total</p>
+                <p class="text-xs font-bold text-white truncate">${cat} <span class="text-[10px] font-normal text-slate-400">(${obj.count}x)</span></p>
+                <p class="text-[10px] text-slate-400">${pct}% • ${lastDateText}</p>
               </div>
             </div>
             <div class="text-right shrink-0 ml-2">
-              <span class="text-xs font-extrabold ${chartMode === 'expense' ? 'text-rose-400' : 'text-emerald-400'}">${formatRpPlain(val)}</span>
+              <span class="text-xs font-extrabold ${chartMode === 'expense' ? 'text-rose-400' : 'text-emerald-400'}">${formatRpPlain(obj.total)}</span>
             </div>
           </div>`;
       }).join('');
