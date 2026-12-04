@@ -53,6 +53,16 @@
       filter: invert(1);
       cursor: pointer;
     }
+    /* Ruang aman saat keyboard HP terbuka agar kolom input tetap terlihat jelas di atas keyboard */
+    .kb-modal-scroll {
+      max-height: calc(100dvh - 1.5rem);
+      overflow-y: auto;
+      scroll-behavior: smooth;
+      padding-bottom: 1.5rem;
+    }
+    body.kb-open .kb-modal-scroll {
+      padding-bottom: 42vh;
+    }
   </style>
 </head>
 <body class="bg-navy-900 text-slate-100 min-h-screen pb-24 select-none">
@@ -415,8 +425,8 @@
   </nav>
 
   <!-- ==================== MODAL ORDERAN OJOL / PLATFORM FEE ==================== -->
-  <div id="orderModal" class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm hidden items-end sm:items-center justify-center p-4">
-    <div class="bg-navy-800 border border-slate-700 w-full max-w-md rounded-3xl p-5 space-y-3.5 max-h-[90vh] overflow-y-auto">
+  <div id="orderModal" class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm hidden items-start sm:items-center justify-center p-3 pt-4">
+    <div class="kb-modal-scroll bg-navy-800 border border-slate-700 w-full max-w-md rounded-3xl p-5 space-y-3.5">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-extrabold text-white">🛵 Catat Orderan & Potongan App</h3>
         <button onclick="closeModal('orderModal')" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
@@ -499,8 +509,8 @@
   </div>
 
   <!-- ==================== MODAL TRANSAKSI MASUK / KELUAR ==================== -->
-  <div id="txModal" class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm hidden items-end sm:items-center justify-center p-4">
-    <div class="bg-navy-800 border border-slate-700 w-full max-w-md rounded-3xl p-5 space-y-4">
+  <div id="txModal" class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm hidden items-start sm:items-center justify-center p-3 pt-4">
+    <div class="kb-modal-scroll bg-navy-800 border border-slate-700 w-full max-w-md rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h3 id="txModalTitle" class="text-base font-extrabold text-white">Catat Transaksi</h3>
         <button onclick="closeModal('txModal')" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
@@ -544,8 +554,8 @@
   </div>
 
   <!-- ==================== MODAL PINDAH SALDO ANTAR DOMPET ==================== -->
-  <div id="transferModal" class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm hidden items-end sm:items-center justify-center p-4">
-    <div class="bg-navy-800 border border-slate-700 w-full max-w-md rounded-3xl p-5 space-y-4">
+  <div id="transferModal" class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm hidden items-start sm:items-center justify-center p-3 pt-4">
+    <div class="kb-modal-scroll bg-navy-800 border border-slate-700 w-full max-w-md rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-extrabold text-white">🔄 Pindah Saldo / Top Up</h3>
         <button onclick="closeModal('transferModal')" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
@@ -589,8 +599,8 @@
   </div>
 
   <!-- ==================== MODAL TEMPEL MUTASI OTOMATIS ==================== -->
-  <div id="pasteModal" class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm hidden items-end sm:items-center justify-center p-4">
-    <div class="bg-navy-800 border border-slate-700 w-full max-w-md rounded-3xl p-5 space-y-3.5 max-h-[92vh] overflow-y-auto">
+  <div id="pasteModal" class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm hidden items-start sm:items-center justify-center p-3 pt-4">
+    <div class="kb-modal-scroll bg-navy-800 border border-slate-700 w-full max-w-md rounded-3xl p-5 space-y-3.5">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-extrabold text-white">📋 Impor Mutasi (PDF / Screenshot / Teks)</h3>
         <button onclick="closeModal('pasteModal')" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
@@ -701,7 +711,6 @@
   </div>
 
   <script>
-// ... existing code ... -->
     let currentRekapPeriod = 'today'; // 'today' | 'date' | 'month' | 'all'
     let parsedMutationCandidates = [];
 
@@ -710,7 +719,48 @@
     }
 
     let appState = {
-// ... existing code ... -->
+      hideBalance: false,
+      wallets: { Tunai: 0, Deposit: 0, DANA: 0, GoPay: 0, ShopeePay: 0, SeaBank: 0 },
+      transactions: [],
+      orders: [],
+      workSettings: { mode: 'hourly', rate: 15000, bonus: 0, wallet: 'Tunai' },
+      activeShift: null,
+      attendanceHistory: []
+    };
+
+    // ==================== PENANGANAN KEYBOARD MOBILE AGAR KOLOM INPUT TERLIHAT ====================
+    function setupKeyboardAutoLift() {
+      const liftFocusedElement = el => {
+        if (!el || !['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)) return;
+        document.body.classList.add('kb-open');
+        setTimeout(() => {
+          try {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } catch (_) {}
+        }, 260);
+      };
+
+      document.addEventListener('focusin', e => liftFocusedElement(e.target));
+      document.addEventListener('focusout', () => {
+        setTimeout(() => {
+          const active = document.activeElement;
+          if (!active || !['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName)) {
+            document.body.classList.remove('kb-open');
+          }
+        }, 120);
+      });
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', () => {
+          const isShrunk = window.visualViewport.height < window.innerHeight * 0.78;
+          document.body.classList.toggle('kb-open', isShrunk);
+          if (isShrunk && document.activeElement) {
+            liftFocusedElement(document.activeElement);
+          }
+        });
+      }
+    }
+
     function openPasteModal() {
       document.getElementById('pasteRawText').value = '';
       document.getElementById('mutationPdfInput').value = '';
@@ -802,9 +852,7 @@
       while ((match = regex.exec(line)) !== null) {
         const sign = match[1] || '';
         let numStr = match[2];
-        // Abaikan tahun seperti 2026 atau kode jam/tanggal
         if (/^20\d{2}$/.test(numStr)) continue;
-        // Hilangkan sen ,00 atau .00 di belakang
         numStr = numStr.replace(/[.,]00$/, '');
         const digits = numStr.replace(/[^\d]/g, '');
         const val = parseInt(digits, 10);
@@ -838,7 +886,6 @@
     }
 
     function parseStatementLinesToTransactions(lines, defaultWallet) {
-      // Deteksi periode bulan & tahun global di dokumen PDF (misal "November 2026")
       const fullText = lines.join(' ');
       let docYear = new Date().getFullYear();
       const yearMatch = fullText.match(/\b(202\d)\b/);
@@ -856,7 +903,6 @@
         const foundTs = parseIndonesianDateToTimestamp(line, docYear);
         if (foundTs) lastKnownTs = foundTs;
 
-        // Gabungkan dengan baris berikutnya jika nominal berada di baris bawahnya
         const nextLine = (lines[i + 1] || '').trim();
         const combined = foundTs && extractRupiahValues(line).length === 0 && nextLine
           ? `${line} ${nextLine}`
@@ -865,11 +911,9 @@
         const amounts = extractRupiahValues(combined);
         if (amounts.length === 0) continue;
 
-        // Jika dalam satu baris ada nominal transaksi + saldo akhir, ambil nominal pertama (yang bertanda +/- atau transaksi utama)
         const picked = amounts.find(a => a.sign === '+' || a.sign === '-') || amounts[0];
         const tsToUse = foundTs || lastKnownTs || Date.now();
 
-        // Abaikan baris yang hanya berisi tanggal tanpa deskripsi sama sekali
         let desc = combined
           .replace(/\b\d{1,2}\s+(jan(?:uari)?|feb(?:ruari)?|mar(?:et)?|apr(?:il)?|mei|may|jun(?:i)?|jul(?:i)?|agu(?:stus)?|agt|aug(?:ust)?|sep(?:t|tember)?|okt(?:ober)?|oct(?:ober)?|nov(?:ember)?|des(?:ember)?|dec(?:ember)?)\s*(?:,?\s*\d{4})?(?:[^\d]{1,6}\d{1,2}[:.]\d{2})?/gi, '')
           .replace(/\b\d{1,2}[\/\-]\d{1,2}[\/\-]20\d{2}\b/g, '')
@@ -878,7 +922,6 @@
           .trim();
 
         if (!desc || desc.length < 2) {
-          // Coba ambil deskripsi dari baris sebelumnya jika baris ini cuma angka
           const prevLine = (lines[i - 1] || '').trim();
           if (prevLine && !skipKeywords.test(prevLine) && extractRupiahValues(prevLine).length === 0) {
             desc = prevLine.slice(0, 55);
@@ -930,7 +973,6 @@
           const page = await pdf.getPage(pageNum);
           const textContent = await page.getTextContent();
 
-          // Kelompokkan item teks berdasarkan posisi vertikal (koordinat Y) agar tiap baris transaksi utuh
           const rowsMap = [];
           textContent.items.forEach(item => {
             const str = (item.str || '').trim();
@@ -1009,7 +1051,6 @@
         const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
         let candidates = parseStatementLinesToTransactions(lines, detectedWallet);
 
-        // Jika screenshot berupa struk tunggal, gabungkan jadi 1 transaksi utama
         if (candidates.length === 0) {
           const amounts = extractRupiahValues(rawText);
           if (amounts.length > 0) {
@@ -1110,7 +1151,6 @@
         });
       });
 
-      // Urutkan semua transaksi dari tanggal terbaru ke terlama agar urutan riwayat & bulan tetap rapi
       appState.transactions.sort((a, b) => b.timestamp - a.timestamp);
 
       closeModal('pasteModal');
@@ -1118,4 +1158,776 @@
     }
 
     function closeModal(id) {
-// ... existing code ... -->
+      const m = document.getElementById(id);
+      if (m) {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+      document.body.classList.remove('kb-open');
+    }
+
+    function parseAndSaveMutation() {
+      const text = (document.getElementById('pasteRawText').value || '').trim();
+      if (!text) return;
+      const lower = text.toLowerCase();
+
+      let wallet = 'Tunai';
+      if (lower.includes('gopay') || lower.includes('gojek')) wallet = 'GoPay';
+      else if (lower.includes('dana')) wallet = 'DANA';
+      else if (lower.includes('shopee')) wallet = 'ShopeePay';
+      else if (lower.includes('seabank')) wallet = 'SeaBank';
+      else if (lower.includes('maxim') || lower.includes('indrive') || lower.includes('deposit')) wallet = 'Deposit';
+
+      const amounts = extractRupiahValues(text);
+      if (amounts.length === 0) {
+        alert('Nominal Rp tidak ditemukan pada teks mutasi.');
+        return;
+      }
+
+      const best = amounts[0];
+      const type = classifyTxDirection(text, best.sign);
+      const ts = parseIndonesianDateToTimestamp(text) || Date.now();
+
+      appState.transactions.unshift({
+        id: Date.now(),
+        type,
+        wallet,
+        amount: best.amount,
+        category: `Mutasi ${wallet}`,
+        note: text.slice(0, 65),
+        timestamp: ts
+      });
+
+      appState.transactions.sort((a, b) => b.timestamp - a.timestamp);
+      closeModal('pasteModal');
+      saveData();
+    }
+
+    // ==================== INISIALISASI STATE & PENYIMPANAN ====================
+    const STORAGE_KEY_DHG = 'dompet_harian_gw_state_v2';
+
+    const DEFAULT_STATE = {
+      hideBalance: false,
+      wallets: {
+        Tunai: 0,
+        Deposit: 0,
+        DANA: 0,
+        GoPay: 0,
+        ShopeePay: 0,
+        SeaBank: 0
+      },
+      transactions: [],
+      orders: [],
+      workSettings: {
+        mode: 'hourly',
+        rate: 15000,
+        bonus: 0,
+        wallet: 'Tunai'
+      },
+      activeShift: null,
+      attendanceHistory: []
+    };
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_DHG);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            ...DEFAULT_STATE,
+            ...parsed,
+            wallets: { ...DEFAULT_STATE.wallets, ...(parsed.wallets || {}) },
+            workSettings: { ...DEFAULT_STATE.workSettings, ...(parsed.workSettings || {}) },
+            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+            orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+            attendanceHistory: Array.isArray(parsed.attendanceHistory) ? parsed.attendanceHistory : []
+          };
+        } else {
+          appState = structuredClone(DEFAULT_STATE);
+        }
+      } catch (e) {
+        console.error('Gagal memuat data:', e);
+        appState = structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function recalculateWalletsFromTransactions() {
+      const totals = { Tunai: 0, Deposit: 0, DANA: 0, GoPay: 0, ShopeePay: 0, SeaBank: 0 };
+      (appState.transactions || []).forEach(tx => {
+        const amt = Number(tx.amount) || 0;
+        if (!totals.hasOwnProperty(tx.wallet)) totals[tx.wallet] = 0;
+        if (tx.type === 'income') totals[tx.wallet] += amt;
+        else if (tx.type === 'expense') totals[tx.wallet] -= amt;
+      });
+      appState.wallets = totals;
+    }
+
+    function saveData() {
+      recalculateWalletsFromTransactions();
+      try {
+        localStorage.setItem(STORAGE_KEY_DHG, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Gagal menyimpan data:', e);
+      }
+      renderAllUI();
+    }
+
+    // ==================== HELPER FORMAT & TANGGAL ====================
+    function formatRp(num) {
+      if (appState.hideBalance) return 'Rp ••••••';
+      const n = Math.round(Number(num) || 0);
+      const prefix = n < 0 ? '-Rp ' : 'Rp ';
+      return prefix + Math.abs(n).toLocaleString('id-ID');
+    }
+
+    function toLocalYMD(ts) {
+      const d = new Date(ts || Date.now());
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // ==================== SPLASH & NAVIGASI TAB ====================
+    function closeSplash() {
+      const splash = document.getElementById('splashScreen');
+      if (!splash || splash.classList.contains('hidden')) return;
+      splash.style.opacity = '0';
+      setTimeout(() => {
+        splash.classList.add('hidden');
+      }, 300);
+    }
+
+    function switchTab(tabName) {
+      ['home', 'absensi', 'stats'].forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        const nav = document.getElementById(`nav-${t}`);
+        const active = t === tabName;
+        if (sec) sec.classList.toggle('hidden', !active);
+        if (nav) {
+          nav.className = active
+            ? 'flex flex-col items-center py-1.5 rounded-xl text-lime-400 font-bold'
+            : 'flex flex-col items-center py-1.5 rounded-xl text-slate-400 font-semibold';
+        }
+      });
+      if (tabName === 'stats') renderStatsSection();
+      if (tabName === 'absensi') renderAttendanceSection();
+    }
+
+    function toggleHideBalance() {
+      appState.hideBalance = !appState.hideBalance;
+      saveData();
+    }
+
+    // ==================== RENDER BERANDA & MULTI-DOMPET ====================
+    const WALLET_META = [
+      { key: 'Tunai', label: 'Tunai / Cash', icon: '💵', color: 'from-slate-800 to-slate-900', intent: '' },
+      { key: 'Deposit', label: 'Deposit Driver', icon: '🛵', color: 'from-lime-500/20 to-emerald-900/40', intent: '' },
+      { key: 'DANA', label: 'DANA', icon: '💙', color: 'from-sky-500/20 to-blue-900/40', intent: 'intent://#Intent;scheme=dana;package=id.dana;end' },
+      { key: 'GoPay', label: 'GoPay', icon: '💚', color: 'from-teal-500/20 to-emerald-900/40', intent: 'intent://gopay#Intent;scheme=gojek;package=com.gojek.app;end' },
+      { key: 'ShopeePay', label: 'ShopeePay', icon: '🧡', color: 'from-orange-500/20 to-red-900/40', intent: 'intent://#Intent;scheme=shopeeid;package=com.shopee.id;end' },
+      { key: 'SeaBank', label: 'SeaBank', icon: '💛', color: 'from-amber-500/20 to-orange-900/40', intent: 'intent://#Intent;scheme=seabank;package=id.co.bankkesejahteraan.seabank;end' }
+    ];
+
+    function openEWalletApp(intentUrl) {
+      if (!intentUrl) return;
+      window.location.href = intentUrl;
+    }
+
+    function renderHomeSummary() {
+      const totalBal = Object.values(appState.wallets || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+      document.getElementById('totalBalanceDisplay').textContent = formatRp(totalBal);
+      document.getElementById('eyeLabel').textContent = appState.hideBalance ? 'Tampilkan' : 'Sembunyikan';
+
+      const now = new Date();
+      const todayStr = toLocalYMD(now.getTime());
+      const monthPrefix = todayStr.slice(0, 7);
+
+      document.getElementById('todayDateLabel').textContent = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+      document.getElementById('monthNameLabel').textContent = now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+
+      let tIn = 0, tOut = 0, mIn = 0, mOut = 0;
+      (appState.transactions || []).forEach(tx => {
+        const ymd = toLocalYMD(tx.timestamp);
+        const amt = Number(tx.amount) || 0;
+        if (ymd === todayStr) {
+          if (tx.type === 'income') tIn += amt;
+          else if (tx.type === 'expense') tOut += amt;
+        }
+        if (ymd.startsWith(monthPrefix)) {
+          if (tx.type === 'income') mIn += amt;
+          else if (tx.type === 'expense') mOut += amt;
+        }
+      });
+
+      document.getElementById('todayIncomeDisplay').textContent = formatRp(tIn);
+      document.getElementById('todayExpenseDisplay').textContent = formatRp(tOut);
+      document.getElementById('monthIncomeDisplay').textContent = formatRp(mIn);
+      document.getElementById('monthExpenseDisplay').textContent = formatRp(mOut);
+
+      const grid = document.getElementById('walletsGrid');
+      grid.innerHTML = WALLET_META.map(w => {
+        const bal = Number(appState.wallets[w.key]) || 0;
+        return `
+          <div class="rounded-2xl bg-gradient-to-br ${w.color} border border-slate-700/80 p-3 flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-white flex items-center gap-1.5"><span>${w.icon}</span>${w.label}</span>
+              ${w.intent ? `<button onclick="openEWalletApp('${w.intent}')" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold text-lime-300">Buka ↗</button>` : ''}
+            </div>
+            <div class="text-sm font-extrabold text-white tracking-tight">${formatRp(bal)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTransactions() {
+      const filter = document.getElementById('filterWalletSelect').value;
+      const listEl = document.getElementById('txList');
+      const items = (appState.transactions || []).filter(tx => filter === 'ALL' || tx.wallet === filter);
+
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="rounded-2xl bg-slate-800/60 border border-slate-700/60 p-6 text-center text-xs text-slate-400">Belum ada transaksi untuk filter ini.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.slice(0, 60).map(tx => {
+        const isInc = tx.type === 'income';
+        const dtStr = new Date(tx.timestamp).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+        return `
+          <div class="rounded-2xl bg-slate-800/80 border border-slate-700/70 p-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-extrabold text-white truncate">${escapeHtml(tx.note || tx.category)}</span>
+                <span class="px-1.5 py-0.5 rounded-md bg-slate-900 text-[9px] font-bold text-lime-300 shrink-0">${escapeHtml(tx.wallet)}</span>
+              </div>
+              <p class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(tx.category || '')} • ${dtStr}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs font-extrabold ${isInc ? 'text-emerald-400' : 'text-rose-400'}">${isInc ? '+' : '-'}${formatRp(tx.amount)}</span>
+              <button onclick="deleteTransaction(${tx.id})" class="text-slate-500 hover:text-rose-400 text-xs px-1" title="Hapus">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function deleteTransaction(id) {
+      appState.transactions = (appState.transactions || []).filter(t => t.id !== id);
+      saveData();
+    }
+
+    // ==================== TRANSAKSI MASUK / KELUAR / PINDAH / ORDER ====================
+    function openTxModal(type) {
+      document.getElementById('txTypeInput').value = type;
+      document.getElementById('txModalTitle').textContent = type === 'income' ? '💰 Catat Pemasukan' : '💸 Catat Pengeluaran';
+      document.getElementById('txAmountInput').value = '';
+      document.getElementById('txNoteInput').value = '';
+      const m = document.getElementById('txModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function saveTransaction() {
+      const type = document.getElementById('txTypeInput').value;
+      const wallet = document.getElementById('txWalletInput').value;
+      const amount = parseFloat(document.getElementById('txAmountInput').value) || 0;
+      const category = document.getElementById('txCategoryInput').value;
+      const note = document.getElementById('txNoteInput').value.trim();
+
+      if (amount <= 0) {
+        alert('Masukkan nominal transaksi yang valid.');
+        return;
+      }
+
+      appState.transactions.unshift({
+        id: Date.now(),
+        type,
+        wallet,
+        amount: Math.round(amount),
+        category,
+        note: note || category,
+        timestamp: Date.now()
+      });
+
+      closeModal('txModal');
+      saveData();
+    }
+
+    function openTransferModal() {
+      document.getElementById('tfAmountInput').value = '';
+      document.getElementById('tfFeeInput').value = '0';
+      const m = document.getElementById('transferModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function executeTransfer() {
+      const fromW = document.getElementById('tfFromInput').value;
+      const toW = document.getElementById('tfToInput').value;
+      const amount = parseFloat(document.getElementById('tfAmountInput').value) || 0;
+      const fee = parseFloat(document.getElementById('tfFeeInput').value) || 0;
+
+      if (fromW === toW) {
+        alert('Dompet asal dan tujuan tidak boleh sama.');
+        return;
+      }
+      if (amount <= 0) {
+        alert('Masukkan nominal pindah saldo.');
+        return;
+      }
+
+      const now = Date.now();
+      appState.transactions.unshift({
+        id: now,
+        type: 'expense',
+        wallet: fromW,
+        amount: Math.round(amount + fee),
+        category: 'Pindah Saldo',
+        note: `Transfer ke ${toW}${fee > 0 ? ' (+Admin Rp ' + fee.toLocaleString('id-ID') + ')' : ''}`,
+        timestamp: now
+      });
+      appState.transactions.unshift({
+        id: now + 1,
+        type: 'income',
+        wallet: toW,
+        amount: Math.round(amount),
+        category: 'Pindah Saldo',
+        note: `Terima dari ${fromW}`,
+        timestamp: now
+      });
+
+      closeModal('transferModal');
+      saveData();
+    }
+
+    function openOrderModal() {
+      document.getElementById('orderGrossInput').value = '';
+      document.getElementById('orderNoteInput').value = '';
+      updateOrderPreview();
+      const m = document.getElementById('orderModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function selectPlatform(name, defaultFeePct) {
+      document.getElementById('orderPlatformInput').value = name;
+      document.getElementById('orderFeePctInput').value = defaultFeePct;
+      document.querySelectorAll('.plat-btn').forEach(btn => {
+        const active = btn.dataset.plat === name;
+        btn.className = active
+          ? 'plat-btn py-2 px-1 rounded-xl border border-lime-400 bg-lime-400/20 text-lime-300 font-extrabold text-[10px]'
+          : 'plat-btn py-2 px-1 rounded-xl border border-slate-700 bg-navy-900 text-slate-300 font-bold text-[10px]';
+      });
+      updateOrderPreview();
+    }
+
+    function updateOrderPreview() {
+      const gross = parseFloat(document.getElementById('orderGrossInput').value) || 0;
+      const pct = parseFloat(document.getElementById('orderFeePctInput').value) || 0;
+      const fee = Math.round(gross * (pct / 100));
+      const net = Math.max(0, gross - fee);
+
+      document.getElementById('prevPct').textContent = pct;
+      document.getElementById('prevGross').textContent = 'Rp ' + Math.round(gross).toLocaleString('id-ID');
+      document.getElementById('prevFee').textContent = '- Rp ' + fee.toLocaleString('id-ID');
+      document.getElementById('prevNet').textContent = 'Rp ' + net.toLocaleString('id-ID');
+    }
+
+    function saveOrderTransaction() {
+      const platform = document.getElementById('orderPlatformInput').value;
+      const gross = Math.round(parseFloat(document.getElementById('orderGrossInput').value) || 0);
+      const pct = parseFloat(document.getElementById('orderFeePctInput').value) || 0;
+      const recWallet = document.getElementById('orderReceiveWallet').value;
+      const feeWallet = document.getElementById('orderFeeWallet').value;
+      const note = document.getElementById('orderNoteInput').value.trim();
+
+      if (gross <= 0) {
+        alert('Masukkan tarif orderan kotor terlebih dahulu.');
+        return;
+      }
+
+      const fee = Math.round(gross * (pct / 100));
+      const net = Math.max(0, gross - fee);
+      const now = Date.now();
+
+      appState.orders.unshift({
+        id: now,
+        platform,
+        gross,
+        fee,
+        net,
+        note,
+        timestamp: now
+      });
+
+      appState.transactions.unshift({
+        id: now,
+        type: 'income',
+        wallet: recWallet,
+        amount: gross,
+        category: `Orderan ${platform}`,
+        note: note ? `${platform}: ${note}` : `Orderan ${platform}`,
+        timestamp: now
+      });
+
+      if (fee > 0) {
+        appState.transactions.unshift({
+          id: now + 1,
+          type: 'expense',
+          wallet: feeWallet,
+          amount: fee,
+          category: 'Potongan Platform',
+          note: `Fee ${platform} (${pct}%)`,
+          timestamp: now
+        });
+      }
+
+      closeModal('orderModal');
+      saveData();
+    }
+
+    // ==================== ABSENSI KERJA & UPAH ====================
+    function saveWorkSettings() {
+      appState.workSettings = {
+        mode: document.getElementById('payModeSelect').value,
+        rate: parseFloat(document.getElementById('payRateInput').value) || 0,
+        bonus: parseFloat(document.getElementById('payBonusInput').value) || 0,
+        wallet: document.getElementById('payWalletSelect').value
+      };
+      saveData();
+    }
+
+    function handleClockIn() {
+      if (appState.activeShift) return;
+      appState.activeShift = {
+        startTime: Date.now(),
+        breakStart: null,
+        totalBreakMs: 0,
+        lastBreakStartStr: '--:--',
+        lastBreakEndStr: '--:--'
+      };
+      saveData();
+    }
+
+    function handleBreakToggle() {
+      const sh = appState.activeShift;
+      if (!sh) return;
+      const now = Date.now();
+      const hhmm = new Date(now).toTimeString().slice(0, 5);
+      if (!sh.breakStart) {
+        sh.breakStart = now;
+        sh.lastBreakStartStr = hhmm;
+      } else {
+        sh.totalBreakMs += (now - sh.breakStart);
+        sh.breakStart = null;
+        sh.lastBreakEndStr = hhmm;
+      }
+      saveData();
+    }
+
+    function handleClockOut() {
+      const sh = appState.activeShift;
+      if (!sh) return;
+      const now = Date.now();
+      if (sh.breakStart) {
+        sh.totalBreakMs += (now - sh.breakStart);
+        sh.breakStart = null;
+      }
+      const netMs = Math.max(0, (now - sh.startTime) - sh.totalBreakMs);
+      const hours = netMs / 3600000;
+      const ws = appState.workSettings;
+      const basePay = ws.mode === 'hourly' ? Math.round(hours * ws.rate) : Math.round(ws.rate);
+      const totalPay = basePay + Math.round(ws.bonus || 0);
+
+      appState.attendanceHistory.unshift({
+        id: now,
+        date: toLocalYMD(sh.startTime),
+        timeIn: new Date(sh.startTime).toTimeString().slice(0, 5),
+        timeOut: new Date(now).toTimeString().slice(0, 5),
+        durationMs: netMs,
+        earned: totalPay,
+        wallet: ws.wallet
+      });
+
+      if (totalPay > 0) {
+        appState.transactions.unshift({
+          id: now,
+          type: 'income',
+          wallet: ws.wallet,
+          amount: totalPay,
+          category: 'Gaji & Upah Kerja',
+          note: `Rekap Shift (${(hours).toFixed(1)} jam)`,
+          timestamp: now
+        });
+      }
+
+      appState.activeShift = null;
+      saveData();
+    }
+
+    function formatHMS(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function renderAttendanceSection() {
+      const ws = appState.workSettings || DEFAULT_STATE.workSettings;
+      document.getElementById('payModeSelect').value = ws.mode;
+      document.getElementById('payRateInput').value = ws.rate || '';
+      document.getElementById('payBonusInput').value = ws.bonus || '';
+      document.getElementById('payWalletSelect').value = ws.wallet || 'Tunai';
+
+      const sh = appState.activeShift;
+      const badge = document.getElementById('workStatusBadge');
+      const homeSum = document.getElementById('homeAttendanceSummary');
+
+      if (sh) {
+        const now = Date.now();
+        const activeBreak = sh.breakStart ? (now - sh.breakStart) : 0;
+        const netMs = Math.max(0, (now - sh.startTime) - sh.totalBreakMs - activeBreak);
+        const hours = netMs / 3600000;
+        const estPay = (ws.mode === 'hourly' ? Math.round(hours * ws.rate) : Math.round(ws.rate)) + Math.round(ws.bonus || 0);
+
+        document.getElementById('liveWorkTimer').textContent = formatHMS(netMs);
+        document.getElementById('liveEarningDisplay').textContent = 'Rp ' + estPay.toLocaleString('id-ID');
+        document.getElementById('timeInDisp').textContent = new Date(sh.startTime).toTimeString().slice(0, 5);
+        document.getElementById('timeBreakStartDisp').textContent = sh.lastBreakStartStr || '--:--';
+        document.getElementById('timeBreakEndDisp').textContent = sh.lastBreakEndStr || '--:--';
+        document.getElementById('timeOutDisp').textContent = '--:--';
+
+        document.getElementById('btnClockIn').disabled = true;
+        document.getElementById('btnBreakToggle').disabled = false;
+        document.getElementById('btnBreakToggle').textContent = sh.breakStart ? '▶️ Lanjut Kerja' : '☕ Mulai Istirahat';
+        document.getElementById('btnClockOut').disabled = false;
+
+        badge.textContent = sh.breakStart ? 'ISTIRAHAT' : 'ON DUTY';
+        badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-lime-400/20 text-lime-300 border border-lime-400/40';
+        homeSum.textContent = `Sedang kerja (${formatHMS(netMs)}) • Estimasi Rp ${estPay.toLocaleString('id-ID')}`;
+      } else {
+        document.getElementById('liveWorkTimer').textContent = '00:00:00';
+        document.getElementById('liveEarningDisplay').textContent = 'Rp 0';
+        document.getElementById('timeInDisp').textContent = '--:--';
+        document.getElementById('timeBreakStartDisp').textContent = '--:--';
+        document.getElementById('timeBreakEndDisp').textContent = '--:--';
+        document.getElementById('timeOutDisp').textContent = '--:--';
+
+        document.getElementById('btnClockIn').disabled = false;
+        document.getElementById('btnBreakToggle').disabled = true;
+        document.getElementById('btnBreakToggle').textContent = '☕ Mulai Istirahat';
+        document.getElementById('btnClockOut').disabled = true;
+
+        badge.textContent = 'OFF DUTY';
+        badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700';
+        homeSum.textContent = 'Belum absen masuk saat ini';
+      }
+
+      const todayYmd = toLocalYMD(Date.now());
+      const todayOrders = (appState.orders || []).filter(o => toLocalYMD(o.timestamp) === todayYmd);
+      const netOrders = todayOrders.reduce((s, o) => s + (Number(o.net) || 0), 0);
+      document.getElementById('liveOrderShiftBadge').textContent = `${todayOrders.length} Orderan Bersih: Rp ${netOrders.toLocaleString('id-ID')}`;
+
+      const histList = document.getElementById('attendanceHistoryList');
+      const totalHist = (appState.attendanceHistory || []).reduce((s, h) => s + (Number(h.earned) || 0), 0);
+      document.getElementById('totalWorkEarnedBadge').textContent = 'Total: Rp ' + totalHist.toLocaleString('id-ID');
+
+      if (!appState.attendanceHistory || appState.attendanceHistory.length === 0) {
+        histList.innerHTML = `<div class="rounded-2xl bg-slate-800/60 border border-slate-700/60 p-5 text-center text-xs text-slate-400">Belum ada riwayat shift tersimpan.</div>`;
+      } else {
+        histList.innerHTML = appState.attendanceHistory.map(h => `
+          <div class="rounded-2xl bg-slate-800/80 border border-slate-700/70 p-3 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-extrabold text-white">${h.date} • ${h.timeIn} - ${h.timeOut}</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">Durasi ${formatHMS(h.durationMs)} • Masuk ke ${escapeHtml(h.wallet)}</p>
+            </div>
+            <span class="text-xs font-extrabold text-lime-400">+Rp ${Number(h.earned || 0).toLocaleString('id-ID')}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    // ==================== REKAP & PIE CHART ARUS KAS ====================
+    function setRekapPeriod(period) {
+      currentRekapPeriod = period;
+      ['today', 'date', 'month', 'all'].forEach(p => {
+        const btn = document.getElementById(`per-${p}`);
+        if (!btn) return;
+        btn.className = p === period
+          ? 'per-btn py-1.5 px-2 rounded-xl bg-lime-400 text-navy-950 font-extrabold text-[10px]'
+          : 'per-btn py-1.5 px-2 rounded-xl bg-navy-900 border border-slate-700 text-slate-300 font-bold text-[10px]';
+      });
+      const wrap = document.getElementById('customDatePickerWrap');
+      if (wrap) wrap.classList.toggle('hidden', period !== 'date');
+      if (period === 'date' && !document.getElementById('rekapDateInput').value) {
+        document.getElementById('rekapDateInput').value = toLocalYMD(Date.now());
+      }
+      renderStatsSection();
+    }
+
+    function matchesRekapPeriod(ts) {
+      const ymd = toLocalYMD(ts);
+      const today = toLocalYMD(Date.now());
+      if (currentRekapPeriod === 'today') return ymd === today;
+      if (currentRekapPeriod === 'month') return ymd.slice(0, 7) === today.slice(0, 7);
+      if (currentRekapPeriod === 'date') {
+        const picked = document.getElementById('rekapDateInput').value || today;
+        return ymd === picked;
+      }
+      return true;
+    }
+
+    function renderStatsSection() {
+      const labelMap = {
+        today: 'Hari Ini (' + toLocalYMD(Date.now()) + ')',
+        date: 'Tanggal: ' + (document.getElementById('rekapDateInput').value || toLocalYMD(Date.now())),
+        month: 'Bulan Ini (' + toLocalYMD(Date.now()).slice(0, 7) + ')',
+        all: 'Semua Waktu'
+      };
+      document.getElementById('activePeriodBadge').textContent = labelMap[currentRekapPeriod] || '';
+      document.getElementById('arusKasDateSubtitle').textContent = labelMap[currentRekapPeriod] || '';
+
+      const fOrders = (appState.orders || []).filter(o => matchesRekapPeriod(o.timestamp));
+      const grossSum = fOrders.reduce((s, o) => s + (Number(o.gross) || 0), 0);
+      const feeSum = fOrders.reduce((s, o) => s + (Number(o.fee) || 0), 0);
+      const netSum = fOrders.reduce((s, o) => s + (Number(o.net) || 0), 0);
+
+      document.getElementById('orderCountBadge').textContent = `${fOrders.length} Order`;
+      document.getElementById('statGrossOrder').textContent = 'Rp ' + grossSum.toLocaleString('id-ID');
+      document.getElementById('statFeeOrder').textContent = 'Rp ' + feeSum.toLocaleString('id-ID');
+      document.getElementById('statNetOrder').textContent = 'Rp ' + netSum.toLocaleString('id-ID');
+
+      const chartType = document.getElementById('chartTypeFilter').value;
+      const fTx = (appState.transactions || []).filter(t => t.type === chartType && matchesRekapPeriod(t.timestamp));
+
+      const grouped = {};
+      fTx.forEach(t => {
+        const key = t.category || 'Lainnya';
+        grouped[key] = (grouped[key] || 0) + (Number(t.amount) || 0);
+      });
+
+      const entries = Object.entries(grouped).sort((a, b) => b[1] - a[1]);
+      const totalVal = entries.reduce((s, [, v]) => s + v, 0);
+      document.getElementById('pieTotalValue').textContent = 'Rp ' + totalVal.toLocaleString('id-ID');
+
+      const palette = ['#a3e635', '#38bdf8', '#f43f5e', '#fbbf24', '#c084fc', '#34d399', '#fb923c'];
+      const canvas = document.getElementById('cashflowPieCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const r = 92;
+
+      if (totalVal <= 0) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 26;
+        ctx.stroke();
+        document.getElementById('pieLegendList').innerHTML = `<p class="text-xs text-slate-400 text-center">Belum ada data pada periode ini.</p>`;
+        return;
+      }
+
+      let startAngle = -Math.PI / 2;
+      entries.forEach(([, val], idx) => {
+        const sliceAngle = (val / totalVal) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, startAngle, startAngle + sliceAngle);
+        ctx.strokeStyle = palette[idx % palette.length];
+        ctx.lineWidth = 26;
+        ctx.stroke();
+        startAngle += sliceAngle;
+      });
+
+      document.getElementById('pieLegendList').innerHTML = entries.map(([cat, val], idx) => {
+        const pct = ((val / totalVal) * 100).toFixed(1);
+        const col = palette[idx % palette.length];
+        return `
+          <div class="flex items-center justify-between text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-3 h-3 rounded-full shrink-0" style="background:${col}"></span>
+              <span class="text-slate-200 font-semibold truncate">${escapeHtml(cat)}</span>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="font-extrabold text-white">Rp ${val.toLocaleString('id-ID')}</span>
+              <span class="text-[10px] text-slate-400 ml-1">(${pct}%)</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== BACKUP, RESTORE & RESET ====================
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Dompet-Harian-Gw-${toLocalYMD(Date.now())}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (data && Array.isArray(data.transactions)) {
+            appState = { ...DEFAULT_STATE, ...data };
+            saveData();
+            alert('Data cadangan berhasil dipulihkan!');
+          } else {
+            alert('Format file cadangan tidak sesuai.');
+          }
+        } catch (err) {
+          alert('Gagal membaca file cadangan.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() {
+      localStorage.removeItem(STORAGE_KEY_DHG);
+      appState = structuredClone(DEFAULT_STATE);
+      saveData();
+    }
+
+    // ==================== JAM & RENDER GLOBAL ====================
+    function updateClock() {
+      const now = new Date();
+      const str = now.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) +
+        ' • ' + now.toTimeString().slice(0, 8);
+      const clockEl = document.getElementById('headerClock');
+      const attDateEl = document.getElementById('attCurrentDate');
+      if (clockEl) clockEl.textContent = str;
+      if (attDateEl) attDateEl.textContent = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+      if (appState.activeShift) renderAttendanceSection();
+    }
+
+    function renderAllUI() {
+      renderHomeSummary();
+      renderTransactions();
+      renderAttendanceSection();
+      renderStatsSection();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setupKeyboardAutoLift();
+      loadData();
+      renderAllUI();
+      updateClock();
+      setInterval(updateClock, 1000);
+      setTimeout(closeSplash, 2200);
+    });
+  </script>
+</body>
+</html>
