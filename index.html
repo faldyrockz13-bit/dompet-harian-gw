@@ -48,8 +48,8 @@
       0%, 100% { box-shadow: 0 0 20px rgba(132, 204, 22, 0.35); }
       50% { box-shadow: 0 0 38px rgba(132, 204, 22, 0.7); }
     }
-    .glow-lime { animation: pulseGlow 2.4s infinite; }
-    input[type="date"]::-webkit-calendar-picker-indicator {
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator {
       filter: invert(1);
       cursor: pointer;
     }
@@ -491,6 +491,26 @@
         <input type="text" id="orderNoteInput" placeholder="Contoh: Stasiun Bogor → Cibinong" class="w-full bg-navy-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none" />
       </div>
 
+      <!-- Tanggal & Jam Orderan Masuk -->
+      <div class="rounded-2xl bg-navy-900/70 border border-slate-700/70 p-2.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-[11px] font-bold text-slate-300">🕒 Waktu Orderan Masuk</label>
+          <button type="button" onclick="resetOrderDateTimeNow()" class="px-2 py-0.5 rounded-lg bg-lime-400/15 border border-lime-400/40 text-[10px] font-extrabold text-lime-300 active:scale-95 transition">
+            Sekarang
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] text-slate-400 block mb-1">Tanggal</label>
+            <input type="date" id="orderDateInput" class="w-full bg-navy-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-white outline-none" />
+          </div>
+          <div>
+            <label class="text-[10px] text-slate-400 block mb-1">Jam Orderan</label>
+            <input type="time" id="orderTimeInput" class="w-full bg-navy-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-white outline-none" />
+          </div>
+        </div>
+      </div>
+
       <!-- Ringkasan Kalkulasi Otomatis -->
       <div class="rounded-2xl bg-navy-900/95 border border-slate-700/80 p-3 space-y-1.5 text-xs">
         <div class="flex justify-between text-slate-400">
@@ -555,25 +575,35 @@
         <div id="txCustomDateWrap" class="hidden pt-1">
           <input type="date" id="txDateInput" onchange="onTxDatePickerChange()" class="w-full bg-navy-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs font-bold text-white outline-none" />
         </div>
+        <div class="pt-1">
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs text-slate-400">Jam Transaksi</label>
+            <button type="button" onclick="setTxTimeNow()" class="px-2 py-0.5 rounded-lg bg-lime-400/15 border border-lime-400/40 text-[10px] font-extrabold text-lime-300 active:scale-95 transition">
+              Jam Sekarang
+            </button>
+          </div>
+          <input type="time" id="txTimeInput" class="w-full bg-navy-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs font-bold text-white outline-none" />
+        </div>
       </div>
       <div>
         <label class="text-xs text-slate-400 block mb-1">Kategori</label>
-        <select id="txCategoryInput" class="w-full bg-navy-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+        <select id="txCategoryInput" class="w-full bg-navy-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
           <option value="Makan & Minum">Makan & Minum</option>
-          <option value="Bensin & Transport">Bensin & Transport</option>
-          <option value="Top Up Deposit Driver">Top Up Deposit Driver</option>
-          <option value="Gaji & Upah Kerja">Gaji & Upah Kerja</option>
+          <option value="Bensin & Parkir">Bensin & Parkir</option>
+          <option value="Orderan / Tarikan">Orderan / Tarikan</option>
+          <option value="Gaji & Upah">Gaji & Upah</option>
           <option value="Belanja Harian">Belanja Harian</option>
           <option value="Tagihan & Pulsa">Tagihan & Pulsa</option>
-          <option value="Bonus / Lainnya">Bonus / Lainnya</option>
+          <option value="Top Up / Saldo">Top Up / Saldo</option>
+          <option value="Lainnya">Lainnya</option>
         </select>
       </div>
       <div>
-        <label class="text-xs text-slate-400 block mb-1">Catatan / Keterangan</label>
-        <input type="text" id="txNoteInput" placeholder="Contoh: Isi Pertalite / Top up saldo Maxim" class="w-full bg-navy-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+        <label class="text-xs text-slate-400 block mb-1">Catatan (Opsional)</label>
+        <input type="text" id="txNoteInput" placeholder="Contoh: Isi Pertalite / Makan Siang" class="w-full bg-navy-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
       </div>
       <button onclick="saveTransaction()" class="w-full py-3 rounded-2xl bg-lime-400 hover:bg-lime-300 text-navy-950 font-extrabold text-sm shadow-lg active:scale-95 transition">
-        Simpan Catatan
+        Simpan Transaksi
       </button>
     </div>
   </div>
@@ -585,27 +615,27 @@
         <h3 class="text-base font-extrabold text-white">🔄 Pindah Saldo / Top Up</h3>
         <button onclick="closeModal('transferModal')" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
       </div>
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-2 gap-2.5">
         <div>
           <label class="text-xs text-slate-400 block mb-1">Dari Dompet</label>
-          <select id="tfFromInput" class="w-full bg-navy-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
-            <option value="SeaBank">SeaBank</option>
+          <select id="tfFromInput" class="w-full bg-navy-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white outline-none">
             <option value="Tunai">Tunai / Cash</option>
+            <option value="Deposit">Deposit Driver</option>
             <option value="DANA">DANA</option>
             <option value="GoPay">GoPay</option>
             <option value="ShopeePay">ShopeePay</option>
-            <option value="Deposit">Deposit Driver</option>
+            <option value="SeaBank" selected>SeaBank</option>
           </select>
         </div>
         <div>
           <label class="text-xs text-slate-400 block mb-1">Ke Dompet</label>
-          <select id="tfToInput" class="w-full bg-navy-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+          <select id="tfToInput" class="w-full bg-navy-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white outline-none">
+            <option value="Tunai">Tunai / Cash</option>
             <option value="Deposit">Deposit Driver</option>
-            <option value="DANA">DANA</option>
+            <option value="DANA" selected>DANA</option>
             <option value="GoPay">GoPay</option>
             <option value="ShopeePay">ShopeePay</option>
             <option value="SeaBank">SeaBank</option>
-            <option value="Tunai">Tunai / Cash</option>
           </select>
         </div>
       </div>
@@ -834,40 +864,62 @@
       const now = new Date();
       const defYear = fallbackYear || now.getFullYear();
 
+      // Helper untuk mendeteksi jam (misal: 19:42, 08.15 WIB, pukul 14:05) di sekitar teks
+      const extractTimeNearText = str => {
+        const tm = String(str || '').match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)(?:[:.][0-5]\d)?\s*(?:wib|wita|wit)?\b/i);
+        if (tm) {
+          return { hh: parseInt(tm[1], 10), mm: parseInt(tm[2], 10) };
+        }
+        return null;
+      };
+
       // Pola 1: 14 Nov 2026 atau 14 November 2026 (opsional jam 14:30)
-      const mText = clean.match(/\b(\d{1,2})\s+(jan(?:uari)?|feb(?:ruari)?|mar(?:et)?|apr(?:il)?|mei|may|jun(?:i)?|jul(?:i)?|agu(?:stus)?|agt|aug(?:ust)?|sep(?:t|tember)?|okt(?:ober)?|oct(?:ober)?|nov(?:ember)?|des(?:ember)?|dec(?:ember)?)\s*(?:,?\s*(\d{4}))?(?:[^\d]{1,6}(\d{1,2})[:.](\d{2}))?/i);
+      const mText = clean.match(/\b(\d{1,2})\s+(jan(?:uari)?|feb(?:ruari)?|mar(?:et)?|apr(?:il)?|mei|may|jun(?:i)?|jul(?:i)?|agu(?:stus)?|agt|aug(?:ust)?|sep(?:t|tember)?|okt(?:ober)?|oct(?:ober)?|nov(?:ember)?|des(?:ember)?|dec(?:ember)?)\s*(?:,?\s*(\d{4}))?(?:[^\d]{1,8}(\d{1,2})[:.](\d{2}))?/i);
       if (mText) {
         const day = parseInt(mText[1], 10);
         const monKey = mText[2].toLowerCase();
         const mon = ID_MONTH_MAP[monKey] !== undefined ? ID_MONTH_MAP[monKey] : now.getMonth();
         const year = mText[3] ? parseInt(mText[3], 10) : defYear;
-        const hh = mText[4] ? parseInt(mText[4], 10) : 12;
-        const mm = mText[5] ? parseInt(mText[5], 10) : 0;
+        const extraTime = (!mText[4]) ? extractTimeNearText(clean.replace(mText[0], ' ')) : null;
+        const hh = mText[4] ? parseInt(mText[4], 10) : (extraTime ? extraTime.hh : 12);
+        const mm = mText[5] ? parseInt(mText[5], 10) : (extraTime ? extraTime.mm : 0);
         const dt = new Date(year, mon, day, hh, mm, 0);
         if (!isNaN(dt.getTime())) return dt.getTime();
       }
 
-      // Pola 2: DD/MM/YYYY atau DD-MM-YYYY
-      const mSlash = clean.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})\b/);
+      // Pola 2: DD/MM/YYYY atau DD-MM-YYYY (opsional jam)
+      const mSlash = clean.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})(?:[^\d]{1,8}(\d{1,2})[:.](\d{2}))?/);
       if (mSlash) {
         const day = parseInt(mSlash[1], 10);
         const mon = parseInt(mSlash[2], 10) - 1;
         const year = parseInt(mSlash[3], 10);
-        const dt = new Date(year, mon, day, 12, 0, 0);
+        const extraTime = (!mSlash[4]) ? extractTimeNearText(clean.replace(mSlash[0], ' ')) : null;
+        const hh = mSlash[4] ? parseInt(mSlash[4], 10) : (extraTime ? extraTime.hh : 12);
+        const mm = mSlash[5] ? parseInt(mSlash[5], 10) : (extraTime ? extraTime.mm : 0);
+        const dt = new Date(year, mon, day, hh, mm, 0);
         if (!isNaN(dt.getTime())) return dt.getTime();
       }
 
-      // Pola 3: YYYY-MM-DD
-      const mIso = clean.match(/\b(20\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})\b/);
+      // Pola 3: YYYY-MM-DD (opsional jam)
+      const mIso = clean.match(/\b(20\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})(?:[^\d]{1,8}(\d{1,2})[:.](\d{2}))?/);
       if (mIso) {
         const year = parseInt(mIso[1], 10);
         const mon = parseInt(mIso[2], 10) - 1;
         const day = parseInt(mIso[3], 10);
-        const dt = new Date(year, mon, day, 12, 0, 0);
+        const extraTime = (!mIso[4]) ? extractTimeNearText(clean.replace(mIso[0], ' ')) : null;
+        const hh = mIso[4] ? parseInt(mIso[4], 10) : (extraTime ? extraTime.hh : 12);
+        const mm = mIso[5] ? parseInt(mIso[5], 10) : (extraTime ? extraTime.mm : 0);
+        const dt = new Date(year, mon, day, hh, mm, 0);
         if (!isNaN(dt.getTime())) return dt.getTime();
       }
 
       return null;
+    }
+
+    function extractStandaloneTimeFromText(text) {
+      const m = String(text || '').match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)(?:[:.][0-5]\d)?\s*(?:wib|wita|wit)?\b/i);
+      if (!m) return null;
+      return { hh: parseInt(m[1], 10), mm: parseInt(m[2], 10) };
     }
 
     function extractRupiahValues(line) {
@@ -937,11 +989,22 @@
         if (amounts.length === 0) continue;
 
         const picked = amounts.find(a => a.sign === '+' || a.sign === '-') || amounts[0];
-        const tsToUse = foundTs || lastKnownTs || Date.now();
+        let tsToUse = foundTs || lastKnownTs || Date.now();
+
+        // Cek apakah ada jam terpisah di baris ini atau baris tetangga
+        const timeCandidate = extractStandaloneTimeFromText(combined) ||
+          extractStandaloneTimeFromText(nextLine) ||
+          extractStandaloneTimeFromText(lines[i - 1] || '');
+        if (timeCandidate) {
+          const baseDt = new Date(tsToUse);
+          baseDt.setHours(timeCandidate.hh, timeCandidate.mm, 0, 0);
+          tsToUse = baseDt.getTime();
+        }
 
         let desc = combined
-          .replace(/\b\d{1,2}\s+(jan(?:uari)?|feb(?:ruari)?|mar(?:et)?|apr(?:il)?|mei|may|jun(?:i)?|jul(?:i)?|agu(?:stus)?|agt|aug(?:ust)?|sep(?:t|tember)?|okt(?:ober)?|oct(?:ober)?|nov(?:ember)?|des(?:ember)?|dec(?:ember)?)\s*(?:,?\s*\d{4})?(?:[^\d]{1,6}\d{1,2}[:.]\d{2})?/gi, '')
+          .replace(/\b\d{1,2}\s+(jan(?:uari)?|feb(?:ruari)?|mar(?:et)?|apr(?:il)?|mei|may|jun(?:i)?|jul(?:i)?|agu(?:stus)?|agt|aug(?:ust)?|sep(?:t|tember)?|okt(?:ober)?|oct(?:ober)?|nov(?:ember)?|des(?:ember)?|dec(?:ember)?)\s*(?:,?\s*\d{4})?(?:[^\d]{1,8}\d{1,2}[:.]\d{2})?/gi, '')
           .replace(/\b\d{1,2}[\/\-]\d{1,2}[\/\-]20\d{2}\b/g, '')
+          .replace(/\b([01]?\d|2[0-3])[:.]([0-5]\d)(?:[:.][0-5]\d)?\s*(?:wib|wita|wit)?\b/gi, '')
           .replace(/([+-])?\s*(?:rp\.?\s*)?(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{2})?|\d{4,9})\b/gi, '')
           .replace(/\s+/g, ' ')
           .trim();
@@ -1080,7 +1143,13 @@
           const amounts = extractRupiahValues(rawText);
           if (amounts.length > 0) {
             const best = amounts.sort((a, b) => b.amount - a.amount)[0];
-            const ts = parseIndonesianDateToTimestamp(rawText) || Date.now();
+            let ts = parseIndonesianDateToTimestamp(rawText) || Date.now();
+            const ocrTime = extractStandaloneTimeFromText(rawText);
+            if (ocrTime) {
+              const d = new Date(ts);
+              d.setHours(ocrTime.hh, ocrTime.mm, 0, 0);
+              ts = d.getTime();
+            }
             const dir = classifyTxDirection(rawText, best.sign);
             const cleanNote = lines.slice(0, 3).join(' • ').slice(0, 65) || `Mutasi ${detectedWallet}`;
             candidates = [{
@@ -1116,6 +1185,8 @@
 
       list.innerHTML = parsedMutationCandidates.map((item, idx) => {
         const ymd = toLocalYMD(item.timestamp);
+        const itemDateObj = new Date(item.timestamp);
+        const hhmm = String(itemDateObj.getHours()).padStart(2, '0') + ':' + String(itemDateObj.getMinutes()).padStart(2, '0');
         const isInc = item.type === 'income';
         return `
           <div class="rounded-2xl bg-navy-900 border border-slate-700/80 p-2.5 space-y-2">
@@ -1123,9 +1194,12 @@
               <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="parsedMutationCandidates[${idx}].checked = this.checked" class="mt-1 accent-lime-400 w-4 h-4 shrink-0" />
               <div class="flex-1 min-w-0 space-y-1.5">
                 <input type="text" value="${item.note.replace(/"/g, '&quot;')}" onchange="parsedMutationCandidates[${idx}].note = this.value" class="w-full bg-slate-800/90 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white outline-none" />
-                <div class="grid grid-cols-3 gap-1.5">
-                  <input type="date" value="${ymd}" onchange="updateParsedItemDate(${idx}, this.value)" class="bg-slate-800 border border-slate-700 rounded-lg px-1.5 py-1 text-[10px] text-slate-200 outline-none" />
-                  <select onchange="parsedMutationCandidates[${idx}].type = this.value; renderParsedPreviewList(document.getElementById('parsedSummaryMeta').textContent)" class="bg-slate-800 border border-slate-700 rounded-lg px-1.5 py-1 text-[10px] font-bold ${isInc ? 'text-emerald-400' : 'text-rose-400'} outline-none">
+                <div class="grid grid-cols-2 gap-1.5">
+                  <input type="date" value="${ymd}" onchange="updateParsedItemDate(${idx}, this.value)" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-[10px] text-slate-200 outline-none" />
+                  <input type="time" value="${hhmm}" onchange="updateParsedItemTime(${idx}, this.value)" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-[10px] text-slate-200 outline-none" />
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <select onchange="parsedMutationCandidates[${idx}].type = this.value; renderParsedPreviewList(document.getElementById('parsedSummaryMeta').textContent)" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-[10px] font-bold ${isInc ? 'text-emerald-400' : 'text-rose-400'} outline-none">
                     <option value="expense" ${!isInc ? 'selected' : ''}>Keluar (-)</option>
                     <option value="income" ${isInc ? 'selected' : ''}>Masuk (+)</option>
                   </select>
@@ -1144,7 +1218,17 @@
       if (!ymdStr || !parsedMutationCandidates[idx]) return;
       const [yy, mm, dd] = ymdStr.split('-').map(Number);
       const oldDate = new Date(parsedMutationCandidates[idx].timestamp);
-      const updated = new Date(yy, mm - 1, dd, oldDate.getHours() || 12, oldDate.getMinutes() || 0, 0);
+      const updated = new Date(yy, mm - 1, dd, oldDate.getHours(), oldDate.getMinutes(), 0);
+      if (!isNaN(updated.getTime())) {
+        parsedMutationCandidates[idx].timestamp = updated.getTime();
+      }
+    }
+
+    function updateParsedItemTime(idx, hhmmStr) {
+      if (!hhmmStr || !parsedMutationCandidates[idx]) return;
+      const [hh, mm] = hhmmStr.split(':').map(Number);
+      const updated = new Date(parsedMutationCandidates[idx].timestamp);
+      updated.setHours(hh || 0, mm || 0, 0, 0);
       if (!isNaN(updated.getTime())) {
         parsedMutationCandidates[idx].timestamp = updated.getTime();
       }
@@ -1465,7 +1549,9 @@
 
       listEl.innerHTML = items.slice(0, 60).map(tx => {
         const isInc = tx.type === 'income';
-        const dtStr = new Date(tx.timestamp).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+        const txDateObj = new Date(tx.timestamp);
+        const dtStr = txDateObj.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+        const tmStr = txDateObj.toTimeString().slice(0, 5);
         return `
           <div class="rounded-2xl bg-slate-800/80 border border-slate-700/70 p-3 flex items-center justify-between gap-3">
             <div class="min-w-0">
@@ -1473,7 +1559,7 @@
                 <span class="text-xs font-extrabold text-white truncate">${escapeHtml(tx.note || tx.category)}</span>
                 <span class="px-1.5 py-0.5 rounded-md bg-slate-900 text-[9px] font-bold text-lime-300 shrink-0">${escapeHtml(tx.wallet)}</span>
               </div>
-              <p class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(tx.category || '')} • ${dtStr}</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(tx.category || '')} • ${dtStr} • <span class="text-slate-200 font-bold">${tmStr}</span></p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <span class="text-xs font-extrabold ${isInc ? 'text-emerald-400' : 'text-rose-400'}">${isInc ? '+' : '-'}${formatRp(tx.amount)}</span>
@@ -1539,13 +1625,38 @@
       }
     }
 
-    function buildTimestampFromYMD(ymdStr) {
+    function getCurrentHHMM() {
       const now = new Date();
-      if (!ymdStr) return now.getTime();
-      const todayYmd = toLocalYMD(now.getTime());
-      if (ymdStr === todayYmd) return now.getTime();
-      const [yy, mm, dd] = ymdStr.split('-').map(Number);
-      const dt = new Date(yy, mm - 1, dd, now.getHours(), now.getMinutes(), now.getSeconds());
+      return String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    }
+
+    function setTxTimeNow() {
+      const el = document.getElementById('txTimeInput');
+      if (el) el.value = getCurrentHHMM();
+    }
+
+    function buildTimestampFromYMDAndTime(ymdStr, timeStr) {
+      const now = new Date();
+      let yy = now.getFullYear();
+      let mm = now.getMonth() + 1;
+      let dd = now.getDate();
+      if (ymdStr && /^\d{4}-\d{2}-\d{2}$/.test(ymdStr)) {
+        [yy, mm, dd] = ymdStr.split('-').map(Number);
+      }
+
+      let hh = now.getHours();
+      let min = now.getMinutes();
+      let sec = now.getSeconds();
+      if (timeStr && /^\d{1,2}:\d{2}/.test(timeStr)) {
+        const parts = timeStr.split(':').map(Number);
+        hh = parts[0];
+        min = parts[1];
+        if (hh !== now.getHours() || min !== now.getMinutes()) {
+          sec = 0;
+        }
+      }
+
+      const dt = new Date(yy, mm - 1, dd, hh, min, sec);
       return isNaN(dt.getTime()) ? now.getTime() : dt.getTime();
     }
 
@@ -1555,6 +1666,7 @@
       document.getElementById('txAmountInput').value = '';
       document.getElementById('txNoteInput').value = '';
       setTxQuickDate('today');
+      setTxTimeNow();
       const m = document.getElementById('txModal');
       m.classList.remove('hidden');
       m.classList.add('flex');
@@ -1567,6 +1679,7 @@
       const category = document.getElementById('txCategoryInput').value;
       const note = document.getElementById('txNoteInput').value.trim();
       const selectedYmd = document.getElementById('txDateInput').value || toLocalYMD(Date.now());
+      const selectedTime = document.getElementById('txTimeInput').value || getCurrentHHMM();
 
       if (amount <= 0) {
         alert('Masukkan nominal transaksi yang valid.');
@@ -1580,7 +1693,7 @@
         amount: Math.round(amount),
         category,
         note: note || category,
-        timestamp: buildTimestampFromYMD(selectedYmd)
+        timestamp: buildTimestampFromYMDAndTime(selectedYmd, selectedTime)
       });
 
       appState.transactions.sort((a, b) => b.timestamp - a.timestamp);
@@ -1628,17 +1741,26 @@
         amount: Math.round(amount),
         category: 'Pindah Saldo',
         note: `Terima dari ${fromW}`,
-        timestamp: now
+        timestamp: now + 1
       });
 
+      appState.transactions.sort((a, b) => b.timestamp - a.timestamp);
       closeModal('transferModal');
       saveData();
+    }
+
+    function resetOrderDateTimeNow() {
+      const dEl = document.getElementById('orderDateInput');
+      const tEl = document.getElementById('orderTimeInput');
+      if (dEl) dEl.value = toLocalYMD(Date.now());
+      if (tEl) tEl.value = getCurrentHHMM();
     }
 
     function openOrderModal() {
       document.getElementById('orderGrossInput').value = '';
       document.getElementById('orderFeeRpInput').value = '';
       document.getElementById('orderNoteInput').value = '';
+      resetOrderDateTimeNow();
       onOrderGrossOrPctChange();
       const m = document.getElementById('orderModal');
       m.classList.remove('hidden');
@@ -1705,6 +1827,8 @@
       const recWallet = document.getElementById('orderReceiveWallet').value;
       const feeWallet = document.getElementById('orderFeeWallet').value;
       const note = document.getElementById('orderNoteInput').value.trim();
+      const orderYmd = document.getElementById('orderDateInput').value || toLocalYMD(Date.now());
+      const orderTime = document.getElementById('orderTimeInput').value || getCurrentHHMM();
 
       if (gross <= 0) {
         alert('Masukkan tarif orderan kotor terlebih dahulu.');
@@ -1713,6 +1837,7 @@
 
       const net = Math.max(0, gross - fee);
       const now = Date.now();
+      const orderTs = buildTimestampFromYMDAndTime(orderYmd, orderTime);
 
       appState.orders.unshift({
         id: now,
@@ -1721,7 +1846,7 @@
         fee,
         net,
         note,
-        timestamp: now
+        timestamp: orderTs
       });
 
       appState.transactions.unshift({
@@ -1731,7 +1856,7 @@
         amount: gross,
         category: `Orderan ${platform}`,
         note: note ? `${platform}: ${note}` : `Orderan ${platform}`,
-        timestamp: now
+        timestamp: orderTs
       });
 
       if (fee > 0) {
@@ -1742,10 +1867,12 @@
           amount: fee,
           category: 'Potongan Platform',
           note: `Fee ${platform} (${pct}%)`,
-          timestamp: now
+          timestamp: orderTs
         });
       }
 
+      appState.transactions.sort((a, b) => b.timestamp - a.timestamp);
+      appState.orders.sort((a, b) => b.timestamp - a.timestamp);
       closeModal('orderModal');
       saveData();
     }
